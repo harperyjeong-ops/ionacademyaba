@@ -46,7 +46,10 @@
       input.type = multi ? 'checkbox' : 'radio';
       input.name = name;
       input.value = c.value;
-      label.append(document.createTextNode(c.title));
+      if(c.detail){
+        const service=add(label,'span',c.title,'service-title');
+        add(service,'small',c.detail);
+      }else label.append(document.createTextNode(c.title));
       return input;
     });
     if (exclusive) group.addEventListener('change',e=>{
@@ -161,6 +164,41 @@
     add(panel,'p',t('* Required fields','* 필수 항목'),'req-note');
     s.fields.forEach(f=>draw(panel,f));
   });
+  if(!hiring){
+    const services=$('#field-services'), payment=$('#field-payment'), card=$('#field-insurance');
+    const [insurance,privatePay]=payment.querySelectorAll('input');
+    const note=add(payment,'p','','payment-note');
+    const title=payment.querySelector('legend').firstChild;
+    let autoSelected=false;
+    function syncPayment(){
+      const selected=Array.from(services.querySelectorAll('input:checked'),e=>e.value);
+      const aba=selected.includes('ABA Services');
+      const mixed=aba && selected.length>1;
+      insurance.closest('label').hidden=!aba;
+      insurance.disabled=!aba;
+      title.textContent=aba?t('Payment for ABA services','ABA 서비스 결제 방식'):t('Payment method','결제 방식');
+      if(!aba){
+        privatePay.checked=true;
+        autoSelected=true;
+      }else if(autoSelected){
+        privatePay.checked=false;
+        autoSelected=false;
+      }
+      note.hidden=aba && !mixed;
+      note.textContent=mixed
+        ? t('Insurance applies only to ABA services. Your other selections are private pay only.','보험은 ABA 서비스에만 적용됩니다. 함께 선택하신 다른 서비스는 전액 본인 부담입니다.')
+        : t('The selected services are available through private pay only.','선택하신 서비스는 전액 본인 부담으로만 이용하실 수 있습니다.');
+      card.hidden=!aba || !insurance.checked;
+      if(card.hidden){
+        card.querySelector('input').value='';
+        model.find(m=>m.f.key==='insurance').validate();
+      }
+      if(privatePay.checked) model.find(m=>m.f.key==='payment').validate();
+    }
+    services.addEventListener('change',syncPayment);
+    payment.addEventListener('change',syncPayment);
+    syncPayment();
+  }
   function show(index, focus=true){
     page=index;
     const last = page === steps.length-1;
@@ -258,7 +296,7 @@
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(busy || submitted) return;
-    const visible=model.filter(m=>!m.container.parentElement.hidden);
+    const visible=model.filter(m=>!m.container.hidden && !m.container.parentElement.hidden);
     const bad=visible.filter(m=>!m.validate());
     if(!bad.length && visible.some(m=>m.files)) {
       busy=true;

@@ -14,15 +14,14 @@ function ionSchema(kind, korean) {
     const diagnoses = ['ASD Level 1','ASD Level 2','ASD Level 3','ADHD','Down Syndrom'];
     return [
       step(t('Consultation','상담 신청'), t('How can we help?', '어떤 도움이 필요하신가요?'),
-        t('Tell us what you’re looking for so we can make the most of your free 30-minute consultation.', '무료 30분 상담을 준비할 수 있도록 관심 있는 서비스와 선호하는 상담 방식을 알려주세요.'), [
+        t('To request a free 30-minute consultation, please have your child’s initial and most recent diagnostic reports and a parent or guardian’s photo ID ready.', '무료 30분 상담을 신청하려면 자녀의 최초 진단 보고서와 가장 최근 진단 보고서, 부모님 또는 보호자 한 분의 신분증을 준비해 주세요.'), [
           email,
-          field('services', t('What services are you interested in?', '어떤 서비스에 관심이 있으신가요?'), 'check', {
+          field('services', t('Which services are you interested in?', '어떤 서비스에 관심이 있으신가요?'), 'check', {
             help:t('Select all that apply.', '해당하는 항목을 모두 선택해 주세요.'), choices:[
-              option('Parent Training – Home-based (behavior intervention, daily living skills, communication skills)', '가정에서의 부모 교육 (행동 지원, 일상생활, 의사소통)'),
-              option('Parent Training – Community-based (grocery stores, recreation centers, etc.)','지역사회에서의 부모 교육 (마트, 여가 시설 등)'),
-              option('Social Skills Training (playdate matching, etc.)','사회성 훈련 (또래 놀이 매칭 등)'),
-              option('Academic Coaching (homework support, planner organization, etc.)','학습 코칭 (숙제, 일정 관리 등)'),
-              option('ABA Home Sessions','가정 방문 ABA'), option('ABA Clinic Sessions','클리닉 ABA')]}),
+              {...option('Focus Lab','Focus Lab'),detail:t('ADHD only · Private pay only','ADHD 전용 · 전액 본인 부담')},
+              {...option('Down Syndrome Support','다운증후군 지원'),detail:t('Private pay only','전액 본인 부담')},
+              {...option('ABA Services','ABA 서비스'),detail:t('Insurance or private pay','보험 또는 본인 부담')}
+            ]}),
           field('format', t('What format do you prefer for the free consultation?', '어떤 상담 방식을 원하시나요?'), 'radio', {choices:[
             option('Online (Zoom, Google Meet, etc)','온라인 (Zoom, Google Meet 등)'),option('In-person (Office)','클리닉 방문'),option('No preference','무관')]}),
           field('language',t('What language do you prefer for the consultation?', '어떤 언어로 상담받기를 원하시나요?'), 'radio', {choices:[
@@ -39,17 +38,17 @@ function ionSchema(kind, korean) {
             choices:diagnoses.map((s,i)=>option(s,['자폐 스펙트럼 1단계','자폐 스펙트럼 2단계','자폐 스펙트럼 3단계','ADHD','다운증후군'][i],i===4?'Down syndrome':s))})
         ]),
       step(t('Documents','서류'), t('Reports & payment','진단 보고서와 결제 방식'),
-        t('Please have the initial and most recent diagnostic reports ready.', '최초 진단 보고서와 가장 최근의 진단 보고서를 준비해 주세요.'), [
+        t('Upload both diagnostic reports and a parent or guardian’s photo ID.', '진단 보고서 두 부와 부모님 또는 보호자 한 분의 신분증을 첨부해 주세요.'), [
           file('recent',t('Most recent diagnostic report','최근 진단 보고서'),true,10),
           file('initial',t('Initial diagnostic report','최초 진단 보고서'),true,10),
-          field('payment',t('Available payment option','결제 방식'),'radio',{choices:[
-            option('Private Insurance *Autism Diagnosis is required','민간 보험 (자폐 진단 필요)','Private insurance (autism diagnosis required)'),option('Self-pay','본인 부담')]}),
+          field('payment',t('Payment method','결제 방식'),'radio',{choices:[
+            option('Private Insurance *Autism Diagnosis is required','민간 보험 (자폐 진단 필요)','Private insurance (autism diagnosis required)'),option('Self-pay','본인 부담','Private pay')]}),
           file('insurance', t('Insurance card, front and back','보험카드 앞뒷면'),false,10,
             t('We have completed our provider enrollment with insurance companies and are currently awaiting final confirmation. At this time, we accept Blue Cross Blue Shield and Aetna. All other insurance plans are considered out-of-network, and private pay options are also available. If you would like us to verify your insurance coverage, please upload clear images of the front and back of your insurance card.',
               '보험사 등록 절차를 마치고 최종 확인을 기다리고 있습니다. 현재 Blue Cross Blue Shield와 Aetna를 받으며, 그 외 보험은 네트워크 외로 처리됩니다. 본인 부담도 가능합니다. 보험 혜택 확인을 원하시면 보험카드 앞뒷면 사진을 선명하게 첨부해 주세요.'),5),
-          file('guardianId', t('Parent or guardian photo ID','부모님 또는 보호자 신분증'),false,10,
-            t('You can skip this step. If you choose to upload an ID, cover the ID number and barcode before uploading a photo or PDF of the front.',
-              '첨부하지 않아도 상담을 신청할 수 있어요. 첨부하실 경우 신분증 번호와 바코드를 가린 앞면 사진이나 PDF를 올려 주세요.'),1,'pdf,jpg,jpeg,png,heic,heif')
+          file('guardianId', t('Parent or guardian photo ID','부모님 또는 보호자 신분증'),true,10,
+            t('Cover the ID number and barcode, then upload a photo or PDF of the front of the ID.',
+              '신분증 번호와 바코드를 가린 뒤 앞면 사진이나 PDF를 올려 주세요.'),1,'pdf,jpg,jpeg,png,heic,heif')
         ]),
       step(t('Consent','동의 및 확인'),t('Before you book','상담 예약 전 확인'),
         t('After you submit, choose a time on the booking calendar. Your appointment is only scheduled once you finish that step.', '제출한 후 예약 달력에서 상담 시간을 선택해야 예약이 완료됩니다.'), [

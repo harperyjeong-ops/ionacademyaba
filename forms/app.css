@@ -8,7 +8,7 @@ header,.brand,.nav,footer{display:flex;align-items:center}
 header{justify-content:space-between;padding:22px 0}
 .brand,.exit{text-decoration:none;color:inherit}
 .brand{gap:10px;font-size:18px;font-weight:700;letter-spacing:-.4px}
-.brand b{color:#956508}
+.brand b{color:#b05b00}
 .brand img{object-fit:contain;border-radius:8px}
 .exit{font-size:14px;font-weight:600;color:var(--green)}
 .exit:before,.back:before{content:'←';margin-right:7px}
@@ -59,6 +59,9 @@ textarea{min-height:82px;resize:vertical}
 .choice:has(:checked){border-color:var(--green);box-shadow:inset 0 -1px var(--green);color:var(--green)}
 .choice input{width:18px;height:18px;flex:none;margin:0;accent-color:#354e38}
 .wide .choice{width:100%}
+.service-title{font-weight:650}
+.service-title small{display:block;margin-top:3px;line-height:1.45}
+.payment-note{font-size:14px;margin:6px 0 0}
 .options + input{margin-top:10px}
 .row{padding:11px 0}
 .row span{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
