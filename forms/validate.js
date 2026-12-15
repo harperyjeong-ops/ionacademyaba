@@ -4,7 +4,7 @@ function ionIssue(f, v) {
   const valid = x => f.choices.some(c => c.value === x);
   const list = a => Array.isArray(a) && a.length && a.length <= f.choices.length &&
     new Set(a).size === a.length && a.every(valid) &&
-    (!(f.exclusiveLast || f.type === 'schedule') || a.length === 1 || !a.includes(f.choices[f.choices.length-1].value));
+    (!f.exclusiveLast || a.length === 1 || !a.includes(f.choices[f.choices.length-1].value));
   if (f.type === 'check') {
     if (f.other) {
       if (!v || !list(v.selected)) return 'pick';
@@ -14,7 +14,6 @@ function ionIssue(f, v) {
   }
   if (f.rows) {
     if (!Array.isArray(v) || v.length !== f.rows.length) return 'pick';
-    if (f.type === 'schedule') return v.every(list) ? '' : 'schedule';
     return v.every(x=>x === '' || valid(x)) ? '' : 'pick';
   }
   if (f.type === 'file') {

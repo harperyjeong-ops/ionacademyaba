@@ -5,10 +5,3 @@ const ionRoutes = Object.freeze({
 });
 const ionLocal = ['localhost','127.0.0.1','[::1]'].includes(location.hostname) || location.protocol === 'file:';
 const ionReady = kind => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(ionRoutes[kind]);
-document.querySelectorAll('a[data-application]').forEach(link => {
-  const kind = link.dataset.application;
-  if (ionLocal || ionReady(kind)) {
-    link.href = 'application.html?form=' + kind + (document.documentElement.lang === 'ko' ? '&lang=ko' : '');
-    link.removeAttribute('target');
-  }
-});

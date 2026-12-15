@@ -9,7 +9,7 @@
   const ready = ionReady(kind) && !ionLocal;
   const steps = ionSchema(kind, ko);
   const form = $('#application'), next = $('.primary'), back = $('.back'), status = $('#status');
-  const source = hiring ? 'https://forms.gle/G1NX2mkTKeQzh1tQ7' : 'https://forms.gle/1pZw5egwdin6QXaR7';
+  const source = 'https://www.ionaba.com/application.html?form='+kind+(ko?'&lang=ko':'');
   const model = [];
   let page = 0, busy = false, requestId, submitted = false;
   const el = (tag, text, cls) => {
@@ -46,6 +46,7 @@
       input.type = multi ? 'checkbox' : 'radio';
       input.name = name;
       input.value = c.value;
+      if(hiring && name==='type' && choices.length===1) input.defaultChecked=true;
       if(c.detail){
         const service=add(label,'span',c.title,'service-title');
         add(service,'small',c.detail);
@@ -83,16 +84,11 @@
         const box = add(container,'div','','row');
         const tag = add(box,'span',row.title);
         tag.id = f.key+i+'-row';
-        if (f.type === 'grid') {
-          const select = add(box,'select');
-          select.setAttribute('aria-labelledby',tag.id);
-          select.add(new Option(t('Select if applicable','해당 시 선택'),''));
-          f.choices.forEach(c=>select.add(new Option(c.title,c.value)));
-          return () => select.value;
-        }
-        box.setAttribute('role','group');
-        box.setAttribute('aria-labelledby',tag.id);
-        return options(box,f.key+i,f.choices,true,true);
+        const select = add(box,'select');
+        select.setAttribute('aria-labelledby',tag.id);
+        select.add(new Option(t('Select if applicable','해당 시 선택'),''));
+        f.choices.forEach(c=>select.add(new Option(c.title,c.value)));
+        return () => select.value;
       });
       read = () => readers.map(fn=>fn());
     } else if (f.type==='ack') {
@@ -133,8 +129,8 @@
     function validate(override='') {
       const issue = override || ionIssue(f,read());
       const messages = {
-        missing:t('Please complete this field.','필수 항목입니다.'), pick:t('Choose an answer.','응답을 선택해 주세요.'),
-        schedule:t('Choose a time or “Unavailable” for every day.','요일마다 시간대 또는 ‘불가능’을 선택해 주세요.'),
+        missing:f.key==='resume' ? t('Please upload your résumé or CV.','이력서를 업로드해 주세요.') : t('Please complete this field.','필수 항목입니다.'),
+        pick:t('Choose an answer.','응답을 선택해 주세요.'),
         email:t('Enter a valid email address.','이메일 주소를 확인해 주세요.'), phone:t('Enter the phone number with area code.','지역번호를 포함해 전화번호를 입력해 주세요.'),
         date:t('Enter a valid date.','날짜를 확인해 주세요.'), zip:t('Enter a 5-digit ZIP code or ZIP+4.','미국 우편번호 5자리 또는 ZIP+4를 입력해 주세요.'),
         booking:t('Check the box to acknowledge the booking step.','상담 예약 안내를 확인하고 체크해 주세요.'), other:t('Please specify the language.','언어를 입력해 주세요.'),
@@ -322,8 +318,7 @@
     }
     if(bad.length){
       const {container:box,f,read}=bad[0];
-      const focus=(f.type==='schedule' && box.querySelector('.row:not(:has(:checked)) input')) ||
-        (f.other && read().selected.includes('Other') && box.querySelector('input:not([type=checkbox])')) ||
+      const focus=(f.other && read().selected.includes('Other') && box.querySelector('input:not([type=checkbox])')) ||
         box.querySelector('input:not([hidden]), select, textarea');
       focus?.focus({preventScroll:true});
       box.scrollIntoView({block:'start'});

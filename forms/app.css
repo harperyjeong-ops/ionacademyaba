@@ -54,9 +54,8 @@ textarea{min-height:82px;resize:vertical}
   --rule:var(--green);outline:none;box-shadow:inset 0 -2px var(--rule)
 }
 .options{display:flex;flex-wrap:wrap;gap:2px 16px}
-.choice{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;cursor:pointer;line-height:1.4;min-height:47px;font-size:15px}
-.choice:hover{border-color:#73927c}
-.choice:has(:checked){border-color:var(--green);box-shadow:inset 0 -1px var(--green);color:var(--green)}
+.choice{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;line-height:1.4;min-height:47px;font-size:15px}
+.choice:hover,.choice:has(:checked){color:var(--green)}
 .choice input{width:18px;height:18px;flex:none;margin:0;accent-color:#354e38}
 .wide .choice{width:100%}
 .service-title{font-weight:650}
@@ -65,8 +64,6 @@ textarea{min-height:82px;resize:vertical}
 .options + input{margin-top:10px}
 .row{padding:11px 0}
 .row span{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
-.row .choice{flex:1 1 110px;font-size:14px;padding:8px 0;gap:5px}
-.row .choice input{width:15px;height:15px}
 input::file-selector-button{border:0;padding:8px 11px;background:#e8eee6;border-radius:6px;font-weight:600;margin-right:12px;cursor:pointer}
 .notice{background:#f5f7f1;padding:18px;border-radius:14px;margin:14px 0}
 .notice p{font-size:14px;line-height:1.6}
@@ -82,8 +79,6 @@ button:disabled{opacity:.55;cursor:wait}
 .error,#status{font-size:14px;margin-top:8px;font-weight:550}
 #status:empty{display:none}
 .question.invalid :is(input:not([type=radio],[type=checkbox]),select,textarea){--rule:var(--warn)}
-.invalid .choice{border-color:var(--warn)}
-:is(#field-format,#field-language,#field-payment,#field-booking) .choice{border:0;box-shadow:none}
 .calendar-help{font-size:14px;margin:0 0 22px}
 @media(forced-colors:active){
   .question :is(input:not([type=radio],[type=checkbox]),select,textarea):focus{outline:2px solid Highlight}
@@ -96,6 +91,5 @@ footer a,#done a:not(.primary){color:var(--green);font-weight:600}
   h1{font-size:29px;margin:0 0 16px;max-width:70%}.pals{position:absolute;right:0;bottom:10px;max-height:84px;width:28%;margin:0}
   #meter{margin-bottom:16px}article{padding:26px 19px;border-radius:17px}.intro{padding-bottom:16px;margin-bottom:18px}
   .nav{gap:4px}.primary{padding:13px 19px}.primary:after{margin-left:8px}
-  .row .options{display:grid;grid-template-columns:1fr 1fr}
   footer{font-size:13px;gap:5px}#help{flex:0 0 100%;text-align:center}aside{padding:10px;margin-bottom:8px}
 }

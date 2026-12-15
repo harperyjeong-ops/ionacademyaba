@@ -70,8 +70,7 @@ function ionSchema(kind, korean) {
   }
   if (kind !== 'hiring') throw Error('Unknown form');
   const yesNo = [option('Yes','예'),option('No','아니요')];
-  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday (if there is a need)'];
-  const document = (id,label,ko,help) => file(id,t(label,ko),false,10,help,1,'pdf,doc,docx');
+  const document = (id,label,ko,help,required=false) => file(id,t(label,ko),required,10,help,1,'pdf,doc,docx');
   const transcript = t('Name your file LastName_FirstName_Transcript. Unofficial transcripts are accepted at this stage.','파일명은 LastName_FirstName_Transcript로 해주세요. 지원 단계에서는 비공식 성적표도 가능합니다.');
   return [
     step(t('Position','지원 분야'),t('Where would you like to start?','어떤 직무에 지원하시나요?'),
@@ -79,13 +78,13 @@ function ionSchema(kind, korean) {
         field('role',t('Position you are applying for','지원 직무'),'radio',{choices:[
           option('Behavior Technician (BT)','행동치료사 (BT)'),option('Registered Behavior Technician (RBT)','등록 행동치료사 (RBT)'),
           option('RBT with Fieldwork Track (Student Analyst)','RBT 현장실습 과정 (Student Analyst)'),option('Board Certified Assistant Behavior Analyst (BCaBA)','인증 보조 행동분석가 (BCaBA)')]}),
-        field('type',t('Employment type sought','희망 근무 형태'),'radio',{choices:[option('Full-time','풀타임'),option('Part-time','파트타임'),option('Either full or part-time','둘 다 가능')]}),
+        field('type',t('Employment type','근무 형태'),'radio',{choices:[option('Full-time','풀타임')]}),
         field('start',t('Earliest date you could start','근무 시작 가능일'),'date')
       ]),
     step(t('Availability','근무 일정'),t('When are you available?','언제 근무할 수 있으신가요?'),
-      t('We prefer consistent hours on Mondays, Wednesdays and Fridays or Tuesdays and Thursdays. Select all available blocks for each day. Your selections do not guarantee scheduled hours.', '월·수·금 또는 화·목에 일정한 시간대가 가능한 분을 선호합니다. 요일마다 가능한 시간대를 모두 선택해 주세요. 실제 배정 시간은 달라질 수 있습니다.'),[
-        field('availability',t('General availability','근무 가능 시간'),'schedule',{rows:days.map((d,i)=>option(d,['월요일','화요일','수요일','목요일','금요일','토요일 (필요 시)'][i])),
-          choices:[option('Morning (9:00AM–12:00PM)','오전 9시–12시','9 am – noon'),option('Afternoon (12:00PM–4:00PM)','오후 12시–4시','Noon – 4 pm'),option('Evening (3:30PM-7:00PM)','오후 3시 30분–7시','3:30 – 7 pm'),option('Unavailable','불가능')]})
+      t('We’re open Monday through Friday from 9 a.m. to 7 p.m. and Saturday from 9 a.m. to noon. Your availability will affect our hiring decision.', '운영 시간은 월요일부터 금요일까지 오전 9시~오후 7시, 토요일은 오전 9시~낮 12시입니다. 근무 가능 시간은 채용 결정에 반영됩니다.'),[
+        field('availability',t('Which days and times can you work?','근무 가능한 요일과 시간을 적어 주세요.'),'textarea',{
+          max:1200,help:t('If you can work any time we’re open, write “All hours.”','모든 운영 시간에 근무할 수 있다면 “모든 시간 가능”이라고 적어 주세요.')})
       ]),
     step(t('Contact','연락처'),t('How can we reach you?','연락처를 알려주세요'),
       t('We use your location to plan potential in-home assignments.', '가정 방문 서비스 배정 시 거주 지역을 참고합니다.'),[
@@ -106,7 +105,7 @@ function ionSchema(kind, korean) {
     step(t('Documents','서류'),t('Your documents','지원 서류'),
       t('Please include your résumé and any degree transcripts you hold. If you have trouble uploading, contact welcome@ionaba.com.', '이력서와 소지한 학위별 성적표를 첨부해 주세요. 업로드가 어려우시면 welcome@ionaba.com으로 문의해 주세요.'),[
         file('auto',t('Proof of vehicle insurance','자동차 보험 가입 증빙'),true,100),
-        document('resume','Résumé / CV','이력서',t('A résumé is requested. Name your file LastName_FirstName_Resume. If you can’t upload it, email welcome@ionaba.com.','이력서를 LastName_FirstName_Resume으로 첨부해 주세요. 첨부가 어려우시면 welcome@ionaba.com으로 보내주세요.')),
+        document('resume','Résumé / CV','이력서',t('Upload your résumé as LastName_FirstName_Resume.','이력서 파일명을 LastName_FirstName_Resume으로 지정해 업로드해 주세요.'),true),
         document('associate','Associate degree transcript','전문학사 성적표',transcript),
         document('bachelor','Bachelor’s / undergraduate degree transcript','학사 성적표',transcript),
         document('master','Master’s degree transcript','석사 성적표',transcript+' '+t('Required for BCBA and fieldwork-track applicants. For BCBA fieldwork, include ABA coursework (VCS).','BCBA 및 현장실습 과정 지원자는 필수입니다. BCBA 현장실습 지원자는 ABA 이수 과목(VCS)이 표시되어야 합니다.')),
