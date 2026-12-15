@@ -36,6 +36,8 @@ li.complete span{background:var(--green);border-color:var(--green);color:white}
 article{background:white;padding:clamp(25px,4vw,56px);border:1px solid #e5e9e1;box-shadow:0 8px 45px #22352808;border-radius:24px}
 p{margin:0 0 14px;color:var(--muted)}
 .intro{margin:0 0 24px;border-bottom:1px solid #e5e9df;padding-bottom:21px}
+.intro strong{display:block;margin-top:8px;color:var(--ink);font-weight:700}
+#field-availability .caption{font-weight:700}
 .question{border:none;padding:0;margin:0 0 24px;scroll-margin-top:24px}
 legend,.caption{display:block;font-weight:650;letter-spacing:-.012em;line-height:1.45;padding:0;margin-bottom:9px;max-width:100%}
 small,.help,.req-note{font-size:14px;font-weight:400;color:var(--muted);letter-spacing:0}

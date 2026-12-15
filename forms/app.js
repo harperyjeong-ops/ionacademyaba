@@ -115,7 +115,7 @@
       input.required = f.required;
       if (f.auto && ready) input.autocomplete = f.auto;
       if (f.hint) input.placeholder = f.hint;
-      if (['textarea','text','tel','email'].includes(f.type)) input.maxLength = f.max || 250;
+      if (['textarea','text','tel','email'].includes(f.type)) input.maxLength = (f.max || 250) - (f.responsePrefix || '').length;
       if (f.type === 'file') {
         input.multiple = f.count > 1;
         input.accept = f.accept.split(',').map(x=>'.'+x).join(',');
@@ -156,7 +156,8 @@
     const panel = add($('#panels'),'section');
     add(panel,'div',t('Step '+(i+1)+' of '+steps.length, (i+1)+' / '+steps.length+' 단계'),'counter');
     add(panel,'h2',s.heading).tabIndex = -1;
-    add(panel,'p',s.intro,'intro');
+    const intro = add(panel,'p',s.intro,'intro');
+    if (s.emphasis) add(intro,'strong',s.emphasis);
     add(panel,'p',t('* Required fields','* 필수 항목'),'req-note');
     s.fields.forEach(f=>draw(panel,f));
   });
@@ -227,7 +228,8 @@
   }
   async function submit(){
     if(!requestId) requestId=crypto.randomUUID();
-    const answers=Object.fromEntries(model.map(m=>[m.f.key,m.read()]));
+    // Distinguish new unavailable times from earlier available times in the same sheet.
+    const answers=Object.fromEntries(model.map(({f,read})=>[f.key,f.responsePrefix ? f.responsePrefix+read() : read()]));
     const files=model.flatMap(m=>m.files ? m.files() : []);
     const base={id:requestId,kind};
     status.textContent=t('Preparing your application…','신청서를 준비하고 있어요…');

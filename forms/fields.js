@@ -5,7 +5,7 @@ function ionSchema(kind, korean) {
   const field = (key, label, type, options = {}) => ({key, label, type, required: true, ...options});
   const file = (key, label, required, maxMB, help = '', count = 1, accept = 'pdf,jpg,jpeg,png,heic,heif,doc,docx') =>
     field(key, label, 'file', {required, maxMB, help, count, accept});
-  const step = (name, heading, intro, fields) => ({name, heading, intro, fields});
+  const step = (name, heading, intro, fields, emphasis) => ({name, heading, intro, fields, emphasis});
   const email = field('email', t('Email address', '이메일 주소'), 'email', {auto:'email', max:254});
   const phone = field('phone', t('Phone number', '전화번호'), 'tel', {auto:'tel', max:30, hint:'555-555-5555'});
   const consent = 'I have read and understood the information above and consent to communication via email and text messaging.';
@@ -81,11 +81,12 @@ function ionSchema(kind, korean) {
         field('type',t('Employment type','근무 형태'),'radio',{choices:[option('Full-time','풀타임')]}),
         field('start',t('Earliest date you could start','근무 시작 가능일'),'date')
       ]),
-    step(t('Availability','근무 일정'),t('When are you available?','언제 근무할 수 있으신가요?'),
-      t('We’re open Monday through Friday from 9 a.m. to 7 p.m. and Saturday from 9 a.m. to noon. Your availability will affect our hiring decision.', '운영 시간은 월요일부터 금요일까지 오전 9시~오후 7시, 토요일은 오전 9시~낮 12시입니다. 근무 가능 시간은 채용 결정에 반영됩니다.'),[
-        field('availability',t('Which days and times can you work?','근무 가능한 요일과 시간을 적어 주세요.'),'textarea',{
-          max:1200,help:t('If you can work any time we’re open, write “All hours.”','모든 운영 시간에 근무할 수 있다면 “모든 시간 가능”이라고 적어 주세요.')})
-      ]),
+    step(t('Availability','근무 일정'),t('Work availability','근무 가능 시간'),
+      t('We’re open Monday through Friday from 9 a.m. to 7 p.m. and Saturday from 9 a.m. to noon.', '운영 시간은 월요일부터 금요일까지 오전 9시~오후 7시, 토요일은 오전 9시~낮 12시입니다.'),[
+        field('availability',t('Please note any days or times when you’re unavailable to work.','근무할 수 없는 요일이나 시간대를 적어 주세요.'),'textarea',{
+          max:1200,responsePrefix:t('Unavailable — ','근무 불가 — '),
+          help:t('If you’re available during all operating hours, write “None.”','운영 시간 중 언제든 근무할 수 있다면 “없음”이라고 적어 주세요.')})
+      ],t('Your availability will affect our hiring decision.','근무 가능 시간은 채용 결정에 반영됩니다.')),
     step(t('Contact','연락처'),t('How can we reach you?','연락처를 알려주세요'),
       t('We use your location to plan potential in-home assignments.', '가정 방문 서비스 배정 시 거주 지역을 참고합니다.'),[
         field('first', t('Legal first name','법적 이름 (First name)'), 'text',{auto:'given-name'}),field('last',t('Legal last name','법적 성 (Last name)'),'text',{auto:'family-name'}),
