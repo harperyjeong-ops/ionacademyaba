@@ -24,13 +24,13 @@ function ionIssue(f, v) {
     return v.every(x=>Number.isSafeInteger(x.size) && x.size > 0 && x.size <= f.maxMB * 1048576) ? '' : 'size';
   }
   if (!clean(v,f.max || 250)) return 'invalid';
+  if (f.type==='ack') return v.toUpperCase()==='Y' ? '' : 'booking';
   if (!v.trim()) return f.required ? 'missing' : '';
   if (f.type === 'radio' && !valid(v)) return 'pick';
   if (f.type === 'date' && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(Date.parse(v)) || new Date(v).toISOString().slice(0,10) !== v)) return 'date';
   if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'email';
   if (f.type === 'tel' && (!/^[+\d(). -]+$/.test(v) || v.replace(/\D/g,'').length < 10)) return 'phone';
   if (f.key === 'zip' && !/^\d{5}(-\d{4})?$/.test(v)) return 'zip';
-  if (f.key === 'booking' && v.toUpperCase() !== 'Y') return 'booking';
   return '';
 }
 

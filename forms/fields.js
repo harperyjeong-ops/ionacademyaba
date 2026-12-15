@@ -46,7 +46,10 @@ function ionSchema(kind, korean) {
             option('Private Insurance *Autism Diagnosis is required','민간 보험 (자폐 진단 필요)','Private insurance (autism diagnosis required)'),option('Self-pay','본인 부담')]}),
           file('insurance', t('Insurance card, front and back','보험카드 앞뒷면'),false,10,
             t('We have completed our provider enrollment with insurance companies and are currently awaiting final confirmation. At this time, we accept Blue Cross Blue Shield and Aetna. All other insurance plans are considered out-of-network, and private pay options are also available. If you would like us to verify your insurance coverage, please upload clear images of the front and back of your insurance card.',
-              '보험사 등록 절차를 마치고 최종 확인을 기다리고 있습니다. 현재 Blue Cross Blue Shield와 Aetna를 받으며, 그 외 보험은 네트워크 외로 처리됩니다. 본인 부담도 가능합니다. 보험 혜택 확인을 원하시면 보험카드 앞뒷면 사진을 선명하게 첨부해 주세요.'),5)
+              '보험사 등록 절차를 마치고 최종 확인을 기다리고 있습니다. 현재 Blue Cross Blue Shield와 Aetna를 받으며, 그 외 보험은 네트워크 외로 처리됩니다. 본인 부담도 가능합니다. 보험 혜택 확인을 원하시면 보험카드 앞뒷면 사진을 선명하게 첨부해 주세요.'),5),
+          file('guardianId', t('Parent or guardian photo ID','부모님 또는 보호자 신분증'),false,10,
+            t('You can skip this step. If you choose to upload an ID, cover the ID number and barcode before uploading a photo or PDF of the front.',
+              '첨부하지 않아도 상담을 신청할 수 있어요. 첨부하실 경우 신분증 번호와 바코드를 가린 앞면 사진이나 PDF를 올려 주세요.'),1,'pdf,jpg,jpeg,png,heic,heif')
         ]),
       step(t('Consent','동의 및 확인'),t('Before you book','상담 예약 전 확인'),
         t('After you submit, choose a time on the booking calendar. Your appointment is only scheduled once you finish that step.', '제출한 후 예약 달력에서 상담 시간을 선택해야 예약이 완료됩니다.'), [
@@ -60,7 +63,9 @@ function ionSchema(kind, korean) {
             t("Inclusion in Official Records: Sent and received emails and text messages may be printed and included as part of the child's official treatment records.", '주고받은 이메일과 문자메시지는 인쇄되어 자녀의 공식 치료 기록에 포함될 수 있습니다.'),
             t('Responsibility for Updated Information: Parents agree to provide updated email addresses to the center as soon as possible and confirm receipt after reading communications, ensuring accuracy and reliability in treatment-related updates.', '부모님은 이메일 주소가 바뀌면 가능한 한 빨리 센터에 알리고, 연락 내용을 읽은 후 수신 확인을 해주시기로 동의합니다.')
           ]}),
-          field('booking', t('Please type “Y” to confirm you will complete the appointment booking using the link on the next page.', '제출 후 다음 화면의 링크에서 상담 예약을 완료하는 데 동의하시면 “Y”를 입력해 주세요.'), 'text',{max:1,hint:'Y'})
+          field('booking',t('Booking your consultation','상담 예약 안내'),'ack',{
+            max:1,statement:t('I understand that I need to book a time on the next screen after submitting this form.',
+              '신청서 제출 후 다음 화면에서 상담 시간을 직접 예약해야 한다는 점을 확인했습니다.')})
         ])
     ];
   }

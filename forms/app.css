@@ -80,6 +80,8 @@ button:disabled{opacity:.55;cursor:wait}
 #status:empty{display:none}
 .question.invalid :is(input:not([type=radio],[type=checkbox]),select,textarea){--rule:var(--warn)}
 .invalid .choice{border-color:var(--warn)}
+:is(#field-format,#field-language,#field-payment,#field-booking) .choice{border:0;box-shadow:none}
+.calendar-help{font-size:14px;margin:0 0 22px}
 @media(forced-colors:active){
   .question :is(input:not([type=radio],[type=checkbox]),select,textarea):focus{outline:2px solid Highlight}
 }

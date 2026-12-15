@@ -60,7 +60,7 @@
     };
   }
   function draw(root, f) {
-    const group = !!f.choices;
+    const group = !!f.choices || f.type==='ack';
     const container = add(root,group?'fieldset':'div','','question');
     container.id = 'field-'+f.key;
     const caption = add(container,group?'legend':'label',f.label,'caption');
@@ -92,6 +92,11 @@
         return options(box,f.key+i,f.choices,true,true);
       });
       read = () => readers.map(fn=>fn());
+    } else if (f.type==='ack') {
+      // Preserve the original Y acknowledgement in the response sheet.
+      const selected=options(container,f.key,[{value:'Y',title:f.statement}],true,false);
+      container.querySelector('input').required=true;
+      read=()=>selected()[0] || '';
     } else if (group) {
       if (['role','services','consent'].includes(f.key)) container.classList.add('wide');
       const selected = options(container,f.key,f.choices,f.type==='check',f.exclusiveLast);
@@ -129,7 +134,7 @@
         schedule:t('Choose a time or “Unavailable” for every day.','요일마다 시간대 또는 ‘불가능’을 선택해 주세요.'),
         email:t('Enter a valid email address.','이메일 주소를 확인해 주세요.'), phone:t('Enter the phone number with area code.','지역번호를 포함해 전화번호를 입력해 주세요.'),
         date:t('Enter a valid date.','날짜를 확인해 주세요.'), zip:t('Enter a 5-digit ZIP code or ZIP+4.','미국 우편번호 5자리 또는 ZIP+4를 입력해 주세요.'),
-        booking:t('Type Y to continue.','계속하려면 Y를 입력해 주세요.'), other:t('Please specify the language.','언어를 입력해 주세요.'),
+        booking:t('Check the box to acknowledge the booking step.','상담 예약 안내를 확인하고 체크해 주세요.'), other:t('Please specify the language.','언어를 입력해 주세요.'),
         format:t('Choose a supported file format.','지원하는 형식의 파일을 선택해 주세요.'), count:t('Too many files.','첨부할 수 있는 파일 수를 초과했습니다.'),
         unreadable:t('We can’t read this file. Please check the format or select a different copy.','파일을 읽을 수 없습니다. 파일 형식을 확인하거나 다른 파일을 선택해 주세요.'),
         size:t('Choose a non-empty file within the size limit.','용량 제한 이내의 비어 있지 않은 파일을 선택해 주세요.'),
@@ -169,7 +174,8 @@
     $('.nav').hidden = false;
     back.hidden = !page;
     back.textContent = t('Back','이전');
-    next.textContent = !last?t('Continue','다음'):!ready?t('Finish preview','미리보기 완료'):t('Submit application','제출하기');
+    next.textContent = !last?t('Continue','다음'):!ready?t('Finish preview','미리보기 완료'):
+      hiring?t('Submit application','제출하기'):t('Submit & continue','제출 후 예약 단계로');
     status.textContent = '';
     if(focus){
       if(index < steps.length) $('#panels').children[page].querySelector('h2').focus({preventScroll:true});
@@ -214,6 +220,7 @@
     if(receipt.saved!==true) throw Error('No saved record');
   }
   function complete(){
+    const officeVisit=!hiring && $('#field-format input:checked')?.value==='In-person (Office)';
     submitted = true;
     form.reset();
     $('#panels').replaceChildren();
@@ -221,7 +228,7 @@
     show(steps.length);
     const done=$('#done');
     done.hidden=false;
-    const heading=add(done,'h2',!ready?t('Preview complete','미리보기 완료'):hiring?t('Thank you for applying!','지원해 주셔서 감사합니다!'):t('One last step','상담 시간을 선택해 주세요'));
+    const heading=add(done,'h2',!ready?t('Preview complete','미리보기 완료'):hiring?t('Thank you for applying!','지원해 주셔서 감사합니다!'):t('Choose your consultation time','상담 시간을 선택해 주세요'));
     heading.tabIndex=-1;
     heading.focus();
     if(!ready){
@@ -232,8 +239,20 @@
       add(done,'p','1220 W Trinity Mills Rd, Ste 264, Carrollton, TX 75006');
       link(done,'admin@ionaba.com','mailto:admin@ionaba.com');
     }else{
-      add(done,'p',t('We received your application. Please choose a time to finish booking your free consultation. BCBA assignment depends on caseload availability.', '상담 신청서가 접수되었습니다. 예약을 완료하려면 아래에서 시간을 선택해 주세요. 담당 BCBA는 현재 담당 사례 수에 따라 배정됩니다.'));
-      link(done,t('Book my consultation','상담 예약하기'),'https://calendar.app.google/L1fTsYDgKA31Ujqj7','primary next-link');
+      add(done,'p',t('We received your form. Your appointment is not booked yet. Choose a time and confirm your booking in Google Calendar.',
+        '신청서가 접수되었습니다. 아직 상담 예약은 완료되지 않았어요. 아래 버튼을 눌러 Google 캘린더에서 시간을 선택하고 예약을 확정해 주세요.'));
+      const book=link(done,t('Book my free consultation','무료 상담 시간 예약하기'),'https://calendar.app.google/QuwQ9HrEHSUCFmd18','primary next-link');
+      book.target='_blank';
+      book.rel='noopener noreferrer';
+      book.setAttribute('aria-describedby','calendar-help');
+      add(done,'p',t('Google Calendar opens in a new tab. Use the same email address you entered on this form.',
+        'Google 캘린더가 새 탭에서 열립니다. 신청서에 적은 이메일 주소로 예약해 주세요.'),'calendar-help').id='calendar-help';
+      if(officeVisit){
+        const visit=add(done,'p',t('You requested an office visit. Google Calendar automatically adds a Meet link. Please confirm your visit with i:ON at ',
+          '방문 상담을 선택하셨어요. 예약 시 Google Meet 링크가 자동으로 추가되므로 방문 전에 i:ON에 장소를 확인해 주세요. '),'notice');
+        link(visit,'214-296-2252','tel:+12142962252');
+      }
+      add(done,'p',t('BCBA assignment depends on caseload availability.','담당 BCBA는 현재 담당 사례 수에 따라 배정됩니다.'));
     }
   }
   form.addEventListener('submit',async e=>{
