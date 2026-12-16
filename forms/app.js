@@ -2,17 +2,17 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const params = new URLSearchParams(location.search);
-  const consultationPage = document.documentElement.dataset.form === 'consultation';
-  const ko = consultationPage ? document.documentElement.lang === 'ko' : params.get('lang') === 'ko';
+  const pageKind = document.documentElement.dataset.form;
+  const ko = pageKind ? document.documentElement.lang === 'ko' : params.get('lang') === 'ko';
   const t = (en, kr) => ko ? kr : en;
-  const hiring = !consultationPage && params.get('form') === 'hiring';
-  const kind = hiring ? 'hiring' : 'consultation';
+  const kind = pageKind || (params.get('form') === 'hiring' ? 'hiring' : 'consultation');
+  const hiring = kind === 'hiring', referral = kind === 'referral';
   const ready = ionReady(kind) && !ionLocal;
   const steps = ionSchema(kind, ko);
   const form = $('#application'), next = $('.primary'), back = $('.back'), status = $('#status');
   const source = 'https://www.ionaba.com/' + (hiring
     ? 'application.html?form=hiring' + (ko ? '&lang=ko' : '')
-    : t('consult/', 'consult-ko/'));
+    : referral ? t('refer/', 'refer-ko/') : t('consult/', 'consult-ko/'));
   const model = [];
   let page = 0, busy = false, requestId, submitted = false;
   const el = (tag, text, cls) => {
@@ -29,13 +29,15 @@
     return a;
   };
   document.documentElement.lang = ko ? 'ko' : 'en';
-  if (!consultationPage) {
+  if (!pageKind) {
     document.querySelectorAll('.home').forEach(a => a.href = (ko ? 'ko.html' : 'index.html') + (hiring ? '#careers' : ''));
   }
   $('#exit').textContent = t('Back to i:ON','홈으로');
-  $('#title').textContent = hiring ? t('Join our team','채용 지원서') : t('Free parent consultation','무료 부모 상담');
+  $('#title').textContent = referral ? t('Refer a patient','환자 의뢰서') :
+    hiring ? t('Join our team','채용 지원서') : t('Free parent consultation','무료 부모 상담');
   document.title = $('#title').textContent+' | i:ON Academy ABA';
-  $('#category').textContent = hiring ? t('Employment application','입사 지원') : t('30 minutes','30분 상담');
+  $('#category').textContent = referral ? t('For providers','의료진 및 전문가용') :
+    hiring ? t('Employment application','입사 지원') : t('30 minutes','30분 상담');
   $('#help').textContent = t('Questions?', '문의하기');
   if (!ready) {
     const preview = $('#preview');
@@ -102,8 +104,9 @@
       container.querySelector('input').required=true;
       read=()=>selected()[0] || '';
     } else if (group) {
-      if (['role','services','consent'].includes(f.key)) container.classList.add('wide');
+      if (['role','services','consent','familyConsent'].includes(f.key)) container.classList.add('wide');
       const selected = options(container,f.key,f.choices,f.type==='check',f.exclusiveLast);
+      if (f.key==='familyConsent') container.querySelector('input').required=true;
       if (f.other) {
         const other = add(container,'input');
         other.placeholder = t('Which other language(s)?','기타 언어를 입력해 주세요.');
@@ -119,6 +122,7 @@
       input.id = f.key;
       input.required = f.required;
       if (f.auto && ready) input.autocomplete = f.auto;
+      if (f.numeric) input.inputMode = 'numeric';
       if (f.hint) input.placeholder = f.hint;
       if (['textarea','text','tel','email'].includes(f.type)) input.maxLength = (f.max || 250) - (f.responsePrefix || '').length;
       if (f.type === 'file') {
@@ -136,6 +140,8 @@
       const messages = {
         missing:f.key==='resume' ? t('Please upload your résumé or CV.','이력서를 업로드해 주세요.') : t('Please complete this field.','필수 항목입니다.'),
         pick:t('Choose an answer.','응답을 선택해 주세요.'),
+        npi:t('Enter a 10-digit NPI or leave this field blank.','NPI 10자리를 입력하거나 비워 두세요.'),
+        family:t('Please confirm that the family agrees to this referral.','환자 가족이 의뢰에 동의했는지 확인해 주세요.'),
         email:t('Enter a valid email address.','이메일 주소를 확인해 주세요.'), phone:t('Enter the phone number with area code.','지역번호를 포함해 전화번호를 입력해 주세요.'),
         date:t('Enter a valid date.','날짜를 확인해 주세요.'), zip:t('Enter a 5-digit ZIP code or ZIP+4.','미국 우편번호 5자리 또는 ZIP+4를 입력해 주세요.'),
         booking:t('Check the box to acknowledge the booking step.','상담 예약 안내를 확인하고 체크해 주세요.'), other:t('Please specify the language.','언어를 입력해 주세요.'),
@@ -166,7 +172,7 @@
     add(panel,'p',t('* Required fields','* 필수 항목'),'req-note');
     s.fields.forEach(f=>draw(panel,f));
   });
-  if(!hiring){
+  if(kind==='consultation'){
     const services=$('#field-services'), payment=$('#field-payment'), card=$('#field-insurance');
     const [insurance,privatePay]=payment.querySelectorAll('input');
     const note=add(payment,'p','','payment-note');
@@ -215,7 +221,7 @@
     back.hidden = !page;
     back.textContent = t('Back','이전');
     next.textContent = !last?t('Continue','다음'):!ready?t('Finish preview','미리보기 완료'):
-      hiring?t('Submit application','제출하기'):t('Submit & continue','제출 후 예약 단계로');
+      referral?t('Submit referral','의뢰서 제출하기'):hiring?t('Submit application','제출하기'):t('Submit & continue','제출 후 예약 단계로');
     status.textContent = '';
     if(focus){
       if(index < steps.length) $('#panels').children[page].querySelector('h2').focus({preventScroll:true});
@@ -237,7 +243,7 @@
     const answers=Object.fromEntries(model.map(({f,read})=>[f.key,f.responsePrefix ? f.responsePrefix+read() : read()]));
     const files=model.flatMap(m=>m.files ? m.files() : []);
     const base={id:requestId,kind};
-    status.textContent=t('Preparing your application…','신청서를 준비하고 있어요…');
+    status.textContent=referral?t('Preparing your referral…','의뢰서를 준비하고 있어요…'):t('Preparing your application…','신청서를 준비하고 있어요…');
     const start = await send({...base,action:'start',answers});
     if(start.saved===true) return;
     if(typeof start.session !== 'string' || !start.session) throw Error('Missing session');
@@ -256,12 +262,12 @@
         await send({...base,action:'upload',session:start.session,index:i,offset,data});
       }
     }
-    status.textContent=t('Saving your application…','신청서를 저장하고 있어요…');
+    status.textContent=referral?t('Saving your referral…','의뢰서를 저장하고 있어요…'):t('Saving your application…','신청서를 저장하고 있어요…');
     const receipt=await send({...base,action:'finish',session:start.session,answers});
     if(receipt.saved!==true) throw Error('No saved record');
   }
   function complete(){
-    const officeVisit=!hiring && $('#field-format input:checked')?.value==='In-person (Office)';
+    const officeVisit=kind==='consultation' && $('#field-format input:checked')?.value==='In-person (Office)';
     submitted = true;
     form.reset();
     $('#panels').replaceChildren();
@@ -269,12 +275,18 @@
     show(steps.length);
     const done=$('#done');
     done.hidden=false;
-    const heading=add(done,'h2',!ready?t('Preview complete','미리보기 완료'):hiring?t('Thank you for applying!','지원해 주셔서 감사합니다!'):t('Choose your consultation time','상담 시간을 선택해 주세요'));
+    const heading=add(done,'h2',!ready?t('Preview complete','미리보기 완료'):
+      referral?t('Referral received','의뢰서가 접수되었습니다'):
+      hiring?t('Thank you for applying!','지원해 주셔서 감사합니다!'):t('Choose your consultation time','상담 시간을 선택해 주세요'));
     heading.tabIndex=-1;
     heading.focus();
     if(!ready){
       add(done,'p',t('Nothing was submitted. Please use the existing form for a real application.', '제출된 내용이 없습니다. 실제 신청은 기존 양식을 이용해 주세요.'));
       link(done,t('Open current application','현재 신청서 열기'),source,'primary next-link');
+    }else if(referral){
+      add(done,'p',t('Thank you for referring your patient to i:ON Academy ABA. Our team will review the referral and contact the family about next steps.',
+        'i:ON Academy ABA에 환자를 의뢰해 주셔서 감사합니다. 의뢰 내용을 검토한 후 보호자에게 연락드려 다음 절차를 안내하겠습니다.'));
+      link(done,t('Back to i:ON','홈으로 돌아가기'),$('#exit').href,'primary next-link');
     }else if(hiring){
       add(done,'p',t('Our team reviews applications weekly. If your background is a match, we will reach out to schedule an interview.','매주 지원서를 검토하며, 직무와 적합한 경우 면접 일정을 위해 연락드립니다.'));
       add(done,'p','1220 W Trinity Mills Rd, Ste 264, Carrollton, TX 75006');

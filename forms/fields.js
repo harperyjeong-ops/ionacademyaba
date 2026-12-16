@@ -9,6 +9,44 @@ function ionSchema(kind, korean) {
   const email = field('email', t('Email address', '이메일 주소'), 'email', {auto:'email', max:254});
   const phone = field('phone', t('Phone number', '전화번호'), 'tel', {auto:'tel', max:30, hint:'555-555-5555'});
   const consent = 'I have read and understood the information above and consent to communication via email and text messaging.';
+  if (kind === 'referral') {
+    const permission = 'The family is aware of and agrees to this referral to i:ON Academy ABA and expects our team to contact them.';
+    return [
+      step(t('Referring provider','의뢰 기관'), t('Who is making the referral?','어느 기관에서 의뢰하시나요?'),
+        t('Use this form to refer a patient for ABA services. We’ll use your email if we have questions about the referral.',
+          'ABA 서비스가 필요한 환자를 의뢰해 주세요. 의뢰 내용에 관해 확인할 사항이 있으면 아래 이메일로 연락드리겠습니다.'), [
+          field('practice',t('Practice or organization name','병원 또는 기관명'),'text',{auto:'organization'}),
+          field('professional',t('Referring professional’s name and credentials','의뢰 담당자 성함 및 자격'),'text',{required:false}),
+          {...email,label:t('Referring provider’s email','의뢰 담당자 이메일')},
+          field('fax',t('Office fax number','기관 팩스 번호'),'tel',{required:false,max:30}),
+          field('npi',t('National Provider Identifier (NPI)','의료 서비스 제공자 식별번호 (NPI)'),'text',{required:false,max:20,numeric:true})
+        ]),
+      step(t('Patient and family','환자 및 보호자'), t('Patient and family information','환자 정보와 보호자 연락처'),
+        t('Enter the contact details for the parent or guardian who expects to hear from our team.',
+          '저희 팀의 연락을 받으실 부모님 또는 보호자의 연락처를 적어 주세요.'), [
+          field('patient',t('Patient’s full name','환자 성명'),'text'),
+          field('birth',t('Patient’s date of birth','환자 생년월일'),'date'),
+          field('diagnosis',t('Diagnosis and code, if known','진단명 및 진단 코드'),'textarea',{required:false,max:2000,
+            help:t('If the family plans to use insurance for ABA, include the autism diagnosis if available.',
+              'ABA 서비스에 보험을 이용할 예정이고 자폐 스펙트럼 진단을 받았다면 진단명을 적어 주세요.')}),
+          field('parent',t('Parent or guardian name(s)','부모님 또는 보호자 성함'),'text'),
+          {...phone,label:t('Parent or guardian phone number','보호자 전화번호'),auto:'off'},
+          {...email,key:'parentEmail',label:t('Parent or guardian email','보호자 이메일'),auto:'off'}
+        ]),
+      step(t('Referral and consent','의뢰 사유 및 동의'), t('Reason for referral','의뢰 사유'),
+        t('Describe the reason for the referral or attach a referral document below.',
+          '의뢰 사유를 직접 작성하시거나 의뢰서를 첨부해 주세요.'), [
+          field('reason',t('What should our team know?','저희 팀이 알아두어야 할 내용을 적어 주세요.'),'textarea',{
+            required:false,max:6000,
+            help:t('You can share the patient’s strengths, preferences, communication needs, and any medical or safety considerations.',
+              '환자의 강점, 선호하는 활동, 의사소통에 필요한 지원, 건강이나 안전과 관련된 유의 사항 등을 알려주세요.')}),
+          file('referralDocument',t('Referral document','의뢰서'),false,10),
+          file('additionalDocument',t('Additional document','추가 서류'),false,10),
+          field('familyConsent',t('Family consent','가족 동의 확인'),'check',{choices:[
+            option(permission,'환자 가족은 i:ON Academy ABA에 의뢰하는 것에 동의했으며, 저희 팀에서 연락드릴 예정임을 알고 있습니다.')]})
+        ])
+    ];
+  }
   if (kind === 'consultation') {
     const settings = ['General Ed','Resource Room','Self-Contained','Home School','Adult – Not enrolled in school'];
     const diagnoses = ['ASD Level 1','ASD Level 2','ASD Level 3','ADHD','Down Syndrom'];

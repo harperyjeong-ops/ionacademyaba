@@ -6,6 +6,7 @@ function ionIssue(f, v) {
     new Set(a).size === a.length && a.every(valid) &&
     (!f.exclusiveLast || a.length === 1 || !a.includes(f.choices[f.choices.length-1].value));
   if (f.type === 'check') {
+    if (f.key==='familyConsent' && !list(v)) return 'family';
     if (f.other) {
       if (!v || !list(v.selected)) return 'pick';
       return v.selected.includes('Other') && !(clean(v.other,100) && v.other.trim()) ? 'other' : '';
@@ -30,6 +31,7 @@ function ionIssue(f, v) {
   if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'email';
   if (f.type === 'tel' && (!/^[+\d(). -]+$/.test(v) || v.replace(/\D/g,'').length < 10)) return 'phone';
   if (f.key === 'zip' && !/^\d{5}(-\d{4})?$/.test(v)) return 'zip';
+  if (f.key === 'npi' && !/^\d{10}$/.test(v)) return 'npi';
   return '';
 }
 
