@@ -2,14 +2,17 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const params = new URLSearchParams(location.search);
-  const ko = params.get('lang') === 'ko';
+  const consultationPage = document.documentElement.dataset.form === 'consultation';
+  const ko = consultationPage ? document.documentElement.lang === 'ko' : params.get('lang') === 'ko';
   const t = (en, kr) => ko ? kr : en;
-  const hiring = params.get('form') === 'hiring';
+  const hiring = !consultationPage && params.get('form') === 'hiring';
   const kind = hiring ? 'hiring' : 'consultation';
   const ready = ionReady(kind) && !ionLocal;
   const steps = ionSchema(kind, ko);
   const form = $('#application'), next = $('.primary'), back = $('.back'), status = $('#status');
-  const source = 'https://www.ionaba.com/application.html?form='+kind+(ko?'&lang=ko':'');
+  const source = 'https://www.ionaba.com/' + (hiring
+    ? 'application.html?form=hiring' + (ko ? '&lang=ko' : '')
+    : t('consult/', 'consult-ko/'));
   const model = [];
   let page = 0, busy = false, requestId, submitted = false;
   const el = (tag, text, cls) => {
@@ -26,7 +29,9 @@
     return a;
   };
   document.documentElement.lang = ko ? 'ko' : 'en';
-  document.querySelectorAll('.home').forEach(a => a.href = (ko ? 'ko.html' : 'index.html') + (hiring ? '#careers' : ''));
+  if (!consultationPage) {
+    document.querySelectorAll('.home').forEach(a => a.href = (ko ? 'ko.html' : 'index.html') + (hiring ? '#careers' : ''));
+  }
   $('#exit').textContent = t('Back to i:ON','홈으로');
   $('#title').textContent = hiring ? t('Join our team','채용 지원서') : t('Free parent consultation','무료 부모 상담');
   document.title = $('#title').textContent+' | i:ON Academy ABA';
